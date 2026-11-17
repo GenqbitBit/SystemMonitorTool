@@ -12,6 +12,24 @@ namespace SystemMonitor.Tests;
 public class TemperatureMonitoringFeatureTests
 {
     [Fact]
+    public void DataTable_HidesTemperatureReadingsAndKeepsOtherMetrics()
+    {
+        var table = new MetricsTableViewModel(new FakeMetricsSnapshotProvider());
+        table.SetActive(true);
+
+        table.ApplySnapshot(new List<MetricReading>
+        {
+            new() { Id = "storage.temperature", Category = "STORAGE", Label = "Drive Temperature", Kind = MetricKind.Temperature, Unit = "°C", Value = 40, IsAvailable = true },
+            new() { Id = "storage.health", Category = "STORAGE", Label = "Health", Kind = MetricKind.Percentage, Unit = "%", Value = 98, IsAvailable = true },
+            new() { Id = "cpu.temperature", Category = "CPU", Label = "Core Temperature", Kind = MetricKind.Temperature, Unit = "°C", Value = 60, IsAvailable = true }
+        });
+
+        var row = Assert.Single(table.Rows);
+        Assert.Equal("STORAGE", row.Category);
+        Assert.Equal("Health", row.Metric);
+    }
+
+    [Fact]
     public void TemperatureTable_ShowsAvailableAndUnavailableReadingsInBothScales()
     {
         var table = new MetricsTableViewModel(

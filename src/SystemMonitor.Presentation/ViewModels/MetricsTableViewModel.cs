@@ -96,7 +96,10 @@ public partial class MetricsTableViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var rows = snapshot.Select(MetricTableRow.From).ToList();
+        var tableReadings = _kindFilter is null
+            ? snapshot.Where(r => r.Kind != MetricKind.Temperature)
+            : snapshot;
+        var rows = tableReadings.Select(MetricTableRow.From).ToList();
 
         // MetricTableRow has no single identity field, but Category + Metric
         // together uniquely identify a row (e.g. ("CPU", "Usage")) and are
